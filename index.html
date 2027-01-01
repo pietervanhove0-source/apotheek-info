@@ -56,7 +56,7 @@ const r=i=>$('r'+i);
 function teken(){const v=$('voorbeeld');v.textContent='';for(let i=1;i<=6;i++){let t=r(i).value.slice(0,breedte);$('t'+i).textContent=r(i).value.length+'/'+breedte;
 if($('centreer').checked)t=' '.repeat((breedte-t.length)>>1)+t;const s=document.createElement('span');s.textContent=t.padEnd(breedte);v.append(s)}}
 function meld(t,fout){$('melding').textContent=t;$('melding').className=fout?'fout':''}
-const demo={bezig:false,gevonden:false,fout:false,adres:1,baud:4800,breedte:15,centreer:true,effect:1,regels:['WELKOM','','GRIEPVACCIN','OP AFSPRAAK','','TOT 18.30 UUR'],melding:'',log:'Demo: geen scherm verbonden.'};
+const demo={bezig:false,gevonden:false,fout:false,adres:1,baud:4800,breedte:15,centreer:true,effect:1,regels:['Fyne breidt','zijn services','uit naar','electronica','en sturing :D',''],melding:'',log:'Demo: geen scherm verbonden.'};
 async function api(pad,d){await new Promise(k=>setTimeout(k,300));
 if(pad=='/api/tekst'){demo.regels=[1,2,3,4,5,6].map(i=>d['r'+i]);demo.centreer=!!+d.centreer;demo.effect=d.effect;demo.melding='Demo: je tekst zou nu naar het scherm gaan.'}
 if(pad=='/api/zoek')demo.melding='Demo: zoeken werkt pas met de echte ESP32 en het scherm.';
