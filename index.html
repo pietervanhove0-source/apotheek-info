@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demo Apotheek Info</title>
+<meta name="claude:search" content="Demo van een webapp om zes regels tekst naar een ledscherm te sturen. Typ regels, bekijk het voorbeeld met rode letters op zwart en druk op Verstuur. Er is geen echt scherm verbonden.">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:#eef1ef;color:#17211c;font:16px/1.45 system-ui,sans-serif}
+main{max-width:480px;margin:auto;padding:20px 16px 40px}
+h1{font-size:22px;margin:0 0 14px}
+.scherm{background:#0b0b0c;border:8px solid #fff;border-radius:6px;padding:12px 8px;box-shadow:0 1px 5px #0003;margin-bottom:20px}
+.scherm pre{margin:0;color:#ff4a36;font:700 min(6.6vw,31px)/1.4 ui-monospace,"Roboto Mono",Menlo,monospace;text-align:center}
+.scherm span{white-space:pre;display:block;min-height:1.4em}
+.rij{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.rij label{width:58px;flex:none}
+.rij output{width:44px;flex:none;text-align:right;color:#5a675f;font-size:14px}
+input,select,button{font:inherit;min-height:46px;border-radius:8px;border:1px solid #98a59d;background:#fff;color:inherit;padding:8px 12px}
+.rij input{flex:1;min-width:0}
+.opties{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin:16px 0}
+.opties input[type=checkbox]{width:22px;min-height:22px;vertical-align:middle}
+button{width:100%;cursor:pointer}
+button.hoofd{background:#0a6b3d;border-color:#0a6b3d;color:#fff;font-weight:600}
+button:disabled{opacity:.55}
+:focus-visible{outline:3px solid #3b82c4;outline-offset:2px}
+#melding{min-height:48px;margin:12px 0;font-weight:600}
+#melding.fout{color:#a32014}
+details{border-top:1px solid #c9d1cc;padding-top:12px}
+summary{cursor:pointer;min-height:32px}
+.veld{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:10px 0}
+.veld input,.veld select{width:120px}
+#log{white-space:pre-wrap;word-break:break-all;font:12px/1.5 ui-monospace,monospace;background:#fff;border-radius:8px;padding:10px;max-height:220px;overflow:auto}
+</style></head><body><main>
+<h1>Apotheek Info</h1>
+<p><strong>Demo:</strong> er is geen scherm verbonden. Je kunt alles uitproberen, maar er wordt niets echt verstuurd of bewaard.</p>
+<div class="scherm" aria-label="Voorbeeld"><pre id="voorbeeld"></pre></div>
+<form id="f"><div id="regels"></div>
+<div class="opties">
+<label><input type="checkbox" id="centreer"> Centreren</label>
+<label>Effect <select id="effect"><option value="1">Direct</option><option value="2">Schuiven</option><option value="3">Verticaal</option><option value="4">Dimmen</option><option value="5">Sneeuw</option><option value="6">Typen</option></select></label>
+</div>
+<button class="hoofd" id="stuur">Verstuur</button></form>
+<p id="melding" role="status"></p>
+<details><summary>Instellingen en verbinding</summary>
+<p id="verbinding"></p>
+<button id="zoek" type="button">Zoek scherm</button>
+<div class="veld"><label for="breedte">Tekens per regel</label><input id="breedte" type="number" min="5" max="45"></div>
+<div class="veld"><label for="adres">Netwerknummer</label><input id="adres" type="number" min="0" max="15"></div>
+<div class="veld"><label for="baud">Baud</label><select id="baud"><option>1200</option><option>4800</option><option>9600</option><option>19200</option></select></div>
+<button id="bewaar" type="button">Instellingen bewaren</button>
+<p>Logboek</p><div id="log"></div></details>
+</main><script>
+const $=i=>document.getElementById(i);let breedte=15,bezig=false;
+for(let i=1;i<=6;i++)$('regels').insertAdjacentHTML('beforeend',`<div class="rij"><label for="r${i}">Regel ${i}</label><input id="r${i}" autocomplete="off"><output id="t${i}"></output></div>`);
+const r=i=>$('r'+i);
+function teken(){const v=$('voorbeeld');v.textContent='';for(let i=1;i<=6;i++){let t=r(i).value.slice(0,breedte);$('t'+i).textContent=r(i).value.length+'/'+breedte;
+if($('centreer').checked)t=' '.repeat((breedte-t.length)>>1)+t;const s=document.createElement('span');s.textContent=t.padEnd(breedte);v.append(s)}}
+function meld(t,fout){$('melding').textContent=t;$('melding').className=fout?'fout':''}
+const demo={bezig:false,gevonden:false,fout:false,adres:1,baud:4800,breedte:15,centreer:true,effect:1,regels:['WELKOM','','GRIEPVACCIN','OP AFSPRAAK','','TOT 18.30 UUR'],melding:'',log:'Demo: geen scherm verbonden.'};
+async function api(pad,d){await new Promise(k=>setTimeout(k,300));
+if(pad=='/api/tekst'){demo.regels=[1,2,3,4,5,6].map(i=>d['r'+i]);demo.centreer=!!+d.centreer;demo.effect=d.effect;demo.melding='Demo: je tekst zou nu naar het scherm gaan.'}
+if(pad=='/api/zoek')demo.melding='Demo: zoeken werkt pas met de echte ESP32 en het scherm.';
+if(pad=='/api/instellingen'){demo.breedte=Math.min(45,Math.max(5,+d.breedte||15));demo.adres=d.adres;demo.baud=d.baud;demo.melding='Demo: instellingen toegepast tot je de pagina sluit.'}
+return {...demo}}
+function status(s){bezig=s.bezig;for(const b of ['stuur','zoek','bewaar'])$(b).disabled=bezig;if(s.melding)meld(s.melding,s.fout);
+$('verbinding').textContent=s.gevonden?`Scherm gevonden op adres ${s.adres}, ${s.baud} baud.`:'Het scherm heeft nog niet geantwoord.';$('log').textContent=s.log}
+function vul(s){breedte=s.breedte;for(let i=1;i<=6;i++){r(i).value=s.regels[i-1];r(i).maxLength=breedte}
+$('centreer').checked=s.centreer;$('effect').value=s.effect;instel(s);teken()}
+function instel(s){$('breedte').value=s.breedte;$('adres').value=s.adres;$('baud').value=s.baud}
+async function volg(){let s;do{await new Promise(k=>setTimeout(k,700));s=await api('/api/status');status(s)}while(s.bezig);instel(s)}
+async function doe(pad,data){try{meld('Bezig...');status(await api(pad,data));await volg()}catch(e){bezig=false;for(const b of ['stuur','zoek','bewaar'])$(b).disabled=false;meld('Geen verbinding met de ESP32. Zit je gsm nog op het wifi-netwerk van het scherm?',1)}}
+$('f').onsubmit=e=>{e.preventDefault();const d={centreer:$('centreer').checked?1:0,effect:$('effect').value};for(let i=1;i<=6;i++)d['r'+i]=r(i).value;doe('/api/tekst',d)};
+$('f').oninput=teken;
+$('zoek').onclick=()=>doe('/api/zoek',{x:1});
+$('bewaar').onclick=async()=>{await doe('/api/instellingen',{breedte:$('breedte').value,adres:$('adres').value,baud:$('baud').value});breedte=+$('breedte').value;for(let i=1;i<=6;i++)r(i).maxLength=breedte;teken()};
+api('/api/status').then(s=>{vul(s);status(s);if(s.bezig)volg()}).catch(()=>meld('Geen verbinding met de ESP32.',1));
+</script></body></html>
